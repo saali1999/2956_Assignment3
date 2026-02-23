@@ -1,0 +1,220 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to top, #a8edea, #fed6e3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .game {
+      width: 600px;
+      height: 250px;
+      background: #fff;
+      border: 3px solid #333;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #player {
+      width: 50px;
+      height: 50px;
+      background-image: url('https://cdn-icons-png.flaticon.com/512/2922/2922506.png'); /* Replace with your face */
+      background-size: cover;
+      position: absolute;
+      bottom: 0;
+      left: 50px;
+    }
+
+    .jump {
+      animation: jump 0.5s ease-out;
+    }
+
+    @keyframes jump {
+      0% { bottom: 0; }
+      50% { bottom: 80px; }
+      100% { bottom: 0; }
+    }
+
+    .obstacle {
+      width: 40px;
+      position: absolute;
+      left: 600px;
+    }
+    
+
+    .bottomObstacle {
+      height: 40px;
+      bottom: 0;
+      background: paleturquoise;
+      opacity: 0.3;
+    }
+
+    .topObstacle {
+      height: 100px;
+      top: 0;
+      background: palevioletred;
+      border: violet;
+      opacity: 0.3;
+    }
+
+    #score {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      font-size: 18px;;
+      font-weight: bold;
+    }
+
+    #health {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      font-size: 18px;;
+      font-weight: bold;
+    }
+
+    .heart {
+      font-size: 20px;
+      transition: 0.3s;
+    }
+
+    .lost{
+      filter: grayscale(100%);
+      opacity : 0.4; 
+    }
+    </style>
+    
+</head>
+<body>
+    <div class = "game">
+    <div id = "player"></div>
+    <div id = "bottomObstacle" class = "obstacle bottomObstacle"></div>
+    <div id = "topObstacle" class = "obstacle topObstacle"></div>
+    <div id = "score">SCORE : 0</div>
+    <div id = "health">
+      <span id = "heart1" class = "heart">❤️</span>
+      <span id = "heart2" class = "heart">❤️</span>
+    </div>
+  </div>
+
+  <script>
+    const player = document.getElementById("player");
+    const topObstacle = document.getElementById("topObstacle");
+    const bottomObstacle = document.getElementById("bottomObstacle");
+    const scoreCard = document.getElementById("score");
+    const heart1 = document.getElementById("heart1");
+    const heart2 = document.getElementById("heart2");
+
+    let playerLeft = 50;
+    let score = 0;
+    let health = 2;
+    let obstacleLeft = 600; 
+    let passed = false;
+
+    function jump() {
+      if (!player.classList.contains("jump")){
+        player.classList.add("jump");
+        setTimeout(() => {
+          player.classList.remove("jump");
+        }, 500);
+      }
+    }
+ 
+    document.addEventListener("keydown", e => {
+      if(e.code === "Space") jump(); //only want to use space instead of both space and arrow up
+    });
+
+
+    //moving obstacles
+
+    function moveObstacles (){
+      obstacleLeft -= 8; //each frame movement
+
+      topObstacle.style.left = obstacleLeft + "px";
+      bottomObstacle.style.left  = obstacleLeft + "px";
+
+      if (!passed && obstacleLeft + 40 < playerLeft){
+        score++;
+        scoreCard.textContent = "SCORE: " + score;
+        passed = true;
+      }
+
+      if (obstacleLeft < -40){
+        obstacleLeft = 600;
+        passed = false;
+      }
+
+    }
+
+    function collisionEvent() {
+      const playerBottom = parseInt(window.getComputedStyle(player).getPropertyValue("bottom"));   //Returns an object containing all CSS properties of player.
+      const playerTop = playerBottom + 50;
+
+      // Detect collision — when it hits bottom or hits the top
+      if (obstacleLeft < playerLeft + 50 && obstacleLeft + 40 > playerLeft) {
+
+        if (playerBottom < 40 || playerTop > 150){ //when the player hits the bottom obstacle
+          loseHealth();
+        }
+      }
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.code === "ArrowLeft"){
+        playerLeft -= 20;
+        if (playerLeft < 0) {
+          playerLeft = 0;
+        }
+        player.style.left = playerLeft + "px";
+      }
+
+     if (e.code === "ArrowRight"){
+        playerLeft += 20;
+        if (playerLeft > 550) {
+          playerLeft = 550;
+        }
+      player.style.left = playerLeft + "px";
+      }
+    });
+
+    function loseHealth() {
+      health --;
+
+      if (health === 1){
+        heart2.classList.add("lost");
+        alert("⚠️ One Life Lost! ⚠️ One More ❤️ Left. ")
+      }
+      if (health === 0){
+        heart1.classList.add("lost");
+      }
+
+      obstacleLeft = 600;
+      passed = false;
+
+      if (health === 0){
+        setTimeout(() => {
+          alert("💥 Game Over! 💥 Reload the page to play again.");
+          clearInterval(gameContinue); //because there is more than one function set on the game, introcuding a separate continueGame function allows the game to restart everytime
+        }, 50);
+      }
+
+    }
+
+    let gameContinue = setInterval(() => {
+      moveObstacles();
+      collisionEvent();
+    }, 20);
+
+  </script>
+</body>
+</html>
+
